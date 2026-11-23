@@ -5,6 +5,11 @@ static void sigchld_handler(int sig) {
     while (waitpid(-1, NULL, WNOHANG) > 0) {}
 }
 
+static char *trim_leading(char *str) {
+    while (*str && isspace((unsigned char)*str)) str++;
+    return str;
+}
+
 int main(int argc, char **argv) {
     char line[MAX_LINE];
 
@@ -37,13 +42,15 @@ int main(int argc, char **argv) {
             break;
         }
 
-        line[strcspn(line, "\n")] = '\0';
-        if (line[0] == '\0' || line[0] == '#') continue;
+        line[strcspn(line, "\r\n")] = '\0';
+        char *clean_line = trim_leading(line);
+        if (clean_line[0] == '\0' || clean_line[0] == '#') continue;
 
-        add_history_entry(line);
-        execute_line(line);
+        add_history_entry(clean_line);
+        execute_line(clean_line);
     }
 
+    free_history();
     if (!interactive) fclose(input);
     return 0;
 }
