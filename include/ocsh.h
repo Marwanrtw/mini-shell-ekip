@@ -27,5 +27,6 @@ int exec_builtin(Command *cmd);
 void add_history_entry(const char *line);
 void resolve_alias(Command *cmd);
 void execute_line(char *line);
+extern int last_status;
 
 #endif
