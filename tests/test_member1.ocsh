@@ -1,0 +1,18 @@
+osinfo
+info
+path
+say Test Membre 1 OK
+newdir test_m1_dir
+go test_m1_dir
+path
+newfile note.txt
+list
+copy note.txt note_copy.txt
+move note_copy.txt note_final.txt
+list
+del note.txt note_final.txt
+go -
+del -r test_m1_dir
+past
+past -c
+quit
