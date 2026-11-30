@@ -38,4 +38,3 @@ extern int last_bg_pid;
 void run_script_lines(char **lines, int n);
 
 #endif
-
