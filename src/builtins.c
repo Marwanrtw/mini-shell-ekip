@@ -30,6 +30,7 @@ int is_builtin(const char *cmd) {
             strcmp(cmd, "say") == 0 ||
             strcmp(cmd, "info") == 0 ||
             strcmp(cmd, "past") == 0 ||
+            strcmp(cmd, "export") == 0 ||
             strcmp(cmd, "osinfo") == 0);
 }
 
@@ -109,6 +110,20 @@ int exec_builtin(Command *cmd) {
 
     if (strcmp(name, "osinfo") == 0) {
         printf("Systèmes d'Exploitation -- UIR/ESIN\n");
+        return 0;
+    }
+
+    if (strcmp(name, "export") == 0) {
+        for (int i = 1; cmd->argv[i] != NULL; i++) {
+            char *eq = strchr(cmd->argv[i], '=');
+            if (eq) {
+                *eq = '\0';
+                setenv(cmd->argv[i], eq + 1, 1);
+            } else {
+                const char *v = get_var(cmd->argv[i]);
+                if (v) setenv(cmd->argv[i], v, 1);
+            }
+        }
         return 0;
     }
 
