@@ -1,6 +1,25 @@
 #include "ocsh.h"
 #include <errno.h>
 int last_status = 0;
+#define MAX_BG_PROCS 1024
+static volatile sig_atomic_t bg_pids[MAX_BG_PROCS];
+void reap_background(void) {
+    for (int i = 0; i < MAX_BG_PROCS; i++) {
+        if (bg_pids[i] > 0) {
+            if (waitpid(bg_pids[i], NULL, WNOHANG) > 0)
+                bg_pids[i] = 0;
+        }
+    }
+}
+static void register_background(pid_t pid) {
+    for (int i = 0; i < MAX_BG_PROCS; i++) {
+        if (bg_pids[i] == 0) {
+            bg_pids[i] = pid;
+            return;
+        }
+    }
+    fprintf(stderr, "Background process table full\n");
+}
 static void parse_single_command(char *segment, Command *cmd) {
     memset(cmd, 0, sizeof(Command));
     int argc = 0;
@@ -126,8 +145,17 @@ void execute_line(char *line) {
             prev_fd = pipefd[0];
         }
     }
-
     if (background) {
+        sigset_t mask, oldmask;
+sigemptyset(&mask);
+sigaddset(&mask, SIGCHLD);
+sigprocmask(SIG_BLOCK, &mask, &oldmask);
+        for (int i = 0; i < num_cmds; i++)
+            register_background(pids[i]);
+
+        reap_background();
+        sigprocmask(SIG_SETMASK, &oldmask, NULL);
+
         last_bg_pid = pids[num_cmds - 1];
         printf("[bg] pid %d\n", pids[num_cmds - 1]);
     } else {
