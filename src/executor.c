@@ -109,9 +109,11 @@ void execute_line(char *line) {
             }
             apply_redirections(&cmds[i]);
 
-            if (is_builtin(cmds[i].argv[0])) {
-                _exit(exec_builtin(&cmds[i]));
-            }
+               if (is_builtin(cmds[i].argv[0])) {
+                int status = exec_builtin(&cmds[i]);
+                fflush(stdout);
+                _exit(status);
+            }          
             execvp(cmds[i].argv[0], cmds[i].argv);
             perror(cmds[i].argv[0]);
             _exit(127);
