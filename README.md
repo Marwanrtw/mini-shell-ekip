@@ -193,3 +193,8 @@ les entrées-sorties et les signaux.
 Il repose également sur un travail collaboratif
 et une organisation du développement avec
 Git et GitHub.
+
+## Équipe du projet
+- Marwan (`Marwanrtw`)
+- Aya (`ayadrissi`)
+- Salma (`Rougsalma00`)
