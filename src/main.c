@@ -1,9 +1,13 @@
 #include "ocsh.h"
-
+#include <errno.h>
 static void sigchld_handler(int sig) {
+    int saved_errno = errno;
     (void)sig;
+
     if (last_bg_pid > 0)
         waitpid(last_bg_pid, NULL, WNOHANG);
+
+    errno = saved_errno;
 }
 
 static char *trim_leading(char *str) {
