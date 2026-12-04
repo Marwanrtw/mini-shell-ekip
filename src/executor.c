@@ -1,4 +1,5 @@
 #include "ocsh.h"
+#include <errno.h>
 int last_status = 0;
 static void parse_single_command(char *segment, Command *cmd) {
     memset(cmd, 0, sizeof(Command));
@@ -132,7 +133,13 @@ void execute_line(char *line) {
     } else {
         for (int i = 0; i < num_cmds; i++) {
             int status;
-            waitpid(pids[i], &status, 0);
+            while (waitpid(pids[i], &status, 0) == -1) {
+                if (errno == EINTR)
+                    continue;
+                perror("waitpid");
+                last_status = 1;
+                return;
+            }
             if (i == num_cmds - 1) {
                 if (WIFEXITED(status))
                     last_status = WEXITSTATUS(status);
