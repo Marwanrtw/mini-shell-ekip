@@ -1,12 +1,12 @@
 #include "ocsh.h"
 #include <errno.h>
+void reap_background(void);
 static void sigchld_handler(int sig) {
     int saved_errno = errno;
     (void)sig;
 
-    if (last_bg_pid > 0)
-        waitpid(last_bg_pid, NULL, WNOHANG);
-
+    reap_background();
+    
     errno = saved_errno;
 }
 
