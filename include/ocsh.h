@@ -30,5 +30,11 @@ void free_history(void);
 void resolve_alias(Command *cmd);
 void execute_line(char *line);
 extern int last_status;
+void set_var(const char *name, const char *value);
+char *get_var(const char *name);
+int handle_assignment(char *line);
+char *expand(const char *line);
+extern int last_bg_pid;
+void run_script_lines(char **lines, int n);
 
 #endif

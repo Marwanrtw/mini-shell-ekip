@@ -1,7 +1,7 @@
 CC      = gcc
 CFLAGS  = -Wall -Wextra -Werror -std=c11 -Iinclude
 TARGET  = ocsh
-SRCS    = src/main.c src/builtins.c src/aliases.c src/executor.c
+SRCS    = src/main.c src/builtins.c src/aliases.c src/executor.c src/vars.c src/script.c
 OBJS    = $(SRCS:.c=.o)
 
 all: $(TARGET)

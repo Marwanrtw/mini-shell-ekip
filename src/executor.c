@@ -1,6 +1,5 @@
-#include "ocsh.h" 
+#include "ocsh.h"
 int last_status = 0;
-
 static void parse_single_command(char *segment, Command *cmd) {
     memset(cmd, 0, sizeof(Command));
     int argc = 0;
@@ -77,7 +76,7 @@ void execute_line(char *line) {
     }
 
     if (num_cmds == 1 && is_builtin(cmds[0].argv[0]) && !cmds[0].input_file && !cmds[0].output_file) {
-       last_status = exec_builtin(&cmds[0]);
+        last_status = exec_builtin(&cmds[0]);
         return;
     }
 
@@ -126,9 +125,10 @@ void execute_line(char *line) {
     }
 
     if (background) {
+        last_bg_pid = pids[num_cmds - 1];
         printf("[bg] pid %d\n", pids[num_cmds - 1]);
     } else {
-                for (int i = 0; i < num_cmds; i++) {
+        for (int i = 0; i < num_cmds; i++) {
             int status;
             waitpid(pids[i], &status, 0);
             if (i == num_cmds - 1) {
